@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日語學園冒險｜N5 日語挑戰</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部狀態列 -->
+    <header class="top-bar" role="banner">
+      <div class="brand-group">
+        <div class="school-crest" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36">
+            <circle cx="20" cy="20" r="18" fill="#FFF8EE" stroke="#E06D53" stroke-width="2.5" />
+            <!-- 櫻花徽章 -->
+            <g transform="translate(20,20)" fill="#FF9EBB">
+              <path d="M0,-12 C3,-12 5,-7 2,-3 L0,-1 L-2,-3 C-5,-7 -3,-12 0,-12 Z" />
+              <path d="M0,-12 C3,-12 5,-7 2,-3 L0,-1 L-2,-3 C-5,-7 -3,-12 0,-12 Z" transform="rotate(72)" />
+              <path d="M0,-12 C3,-12 5,-7 2,-3 L0,-1 L-2,-3 C-5,-7 -3,-12 0,-12 Z" transform="rotate(144)" />
+              <path d="M0,-12 C3,-12 5,-7 2,-3 L0,-1 L-2,-3 C-5,-7 -3,-12 0,-12 Z" transform="rotate(216)" />
+              <path d="M0,-12 C3,-12 5,-7 2,-3 L0,-1 L-2,-3 C-5,-7 -3,-12 0,-12 Z" transform="rotate(288)" />
+              <circle cx="0" cy="0" r="3" fill="#FFD166" />
+            </g>
+          </svg>
+        </div>
+        <div class="title-wrap">
+          <h1 class="game-title">日語學園冒險</h1>
+          <span class="challenge-badge">N5 日語挑戰</span>
+        </div>
+      </div>
+
+      <div class="status-group" aria-label="遊戲狀態">
+        <div class="stat-pill hp-pill">
+          <span class="stat-icon" aria-hidden="true">❤️</span>
+          <div class="hp-content">
+            <span class="stat-text">HP: <strong id="hp-text">100/100</strong></span>
+            <div class="hp-bar-track" aria-hidden="true">
+              <div class="hp-bar-fill" id="hp-bar-fill" style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-icon" aria-hidden="true">⭐</span>
+          <span class="stat-text">得分 <strong id="score-text">0</strong></span>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-icon" aria-hidden="true">🗂️</span>
+          <span class="stat-text">已學單字數 <strong id="learned-text">0/20</strong></span>
+        </div>
+
+        <button type="button" id="vocab-btn" class="vocab-btn" aria-haspopup="dialog">
+          <span aria-hidden="true">📖</span>
+          <span>單字本</span>
+        </button>
+
+        <button type="button" id="help-btn" class="help-btn" aria-haspopup="dialog" title="遊戲說明">
+          <span class="help-icon" aria-hidden="true">?</span>
+          <span>遊戲說明</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主畫面區：左右分欄 -->
+    <main class="main-stage">
+      <!-- 左側：日系校園背景與角色插畫 -->
+      <section class="campus-panel" id="campus-panel" aria-label="日語學園場景與角色">
+        <div class="sakura-layer" aria-hidden="true">
+          <span class="petal p1"></span>
+          <span class="petal p2"></span>
+          <span class="petal p3"></span>
+          <span class="petal p4"></span>
+          <span class="petal p5"></span>
+          <span class="petal p6"></span>
+        </div>
+
+        <!-- 角色對話氣泡 -->
+        <div class="speech-bubble" id="speech-bubble" aria-live="polite">
+          <span class="speech-speaker" id="speech-speaker">柴犬同學</span>
+          <p class="speech-text" id="speech-text">歡迎來到日語學園！我們一起挑戰 N5 單字吧！</p>
+        </div>
+
+        <!-- 日系校園建築 + 小明 + 柴犬同學 SVG -->
+        <div class="scene-svg-wrap">
+          <svg class="campus-svg" viewBox="0 0 560 440" role="img" aria-label="日系校園建築、小學生小明與柴犬同學插畫">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#CBEBFF" />
+                <stop offset="70%" stop-color="#EAF7FF" />
+                <stop offset="100%" stop-color="#FFF7EA" />
+              </linearGradient>
+              <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E8F3D6" />
+                <stop offset="100%" stop-color="#D2E6B5" />
+              </linearGradient>
+            </defs>
+
+            <!-- 天空 -->
+            <rect x="0" y="0" width="560" height="335" fill="url(#skyGrad)" rx="16" />
+
+            <!-- 太陽與雲朵 -->
+            <circle cx="485" cy="64" r="28" fill="#FFE28A" opacity="0.9" />
+            <g fill="#FFFFFF" opacity="0.88">
+              <ellipse cx="115" cy="68" rx="36" ry="15" />
+              <ellipse cx="140" cy="62" rx="26" ry="14" />
+              <ellipse cx="340" cy="52" rx="34" ry="13" />
+              <ellipse cx="368" cy="48" rx="22" ry="11" />
+            </g>
+
+            <!-- 遠處山丘 -->
+            <path d="M0,290 Q140,245 280,278 T560,270 L560,340 L0,340 Z" fill="#C9E4C5" opacity="0.65" />
+
+            <!-- 校園操場地面 -->
+            <rect x="0" y="315" width="560" height="125" fill="url(#groundGrad)" />
+            <path d="M165,315 L395,315 L445,440 L115,440 Z" fill="#F4E3C9" />
+
+            <!-- 日系校舍建築 -->
+            <g id="school-building">
+              <!-- 主體建築 -->
+              <rect x="92" y="138" width="376" height="177" fill="#FFF9EF" stroke="#D8C3A5" stroke-width="2.5" rx="4" />
+              <!-- 屋頂 -->
+              <polygon points="78,142 280,98 482,142" fill="#D96B52" stroke="#B65039" stroke-width="2.5" />
+              <rect x="78" y="138" width="404" height="10" fill="#B65039" rx="2" />
+
+              <!-- 中央三角山牆與校鐘 -->
+              <polygon points="222,138 280,76 338,138" fill="#FFF4E0" stroke="#D8C3A5" stroke-width="2.5" />
+              <polygon points="214,138 280,68 346,138 334,138 280,81 226,138" fill="#D96B52" />
+              <circle cx="280" cy="113" r="18" fill="#FFFFFF" stroke="#5A4A42" stroke-width="2.5" />
+              <line x1="280" y1="113" x2="280" y2="101" stroke="#5A4A42" stroke-width="2.5" stroke-linecap="round" />
+              <line x1="280" y1="113" x2="289" y2="117" stroke="#E06D53" stroke-width="2" stroke-linecap="round" />
+              <circle cx="280" cy="113" r="2" fill="#5A4A42" />
+
+              <!-- 教室窗戶（二樓） -->
+              <g fill="#AEDBF5" stroke="#8C735B" stroke-width="2">
+                <rect x="114" y="160" width="38" height="36" rx="3" />
+                <rect x="166" y="160" width="38" height="36" rx="3" />
+                <rect x="232" y="160" width="38" height="36" rx="3" />
+                <rect x="290" y="160" width="38" height="36" rx="3" />
+                <rect x="356" y="160" width="38" height="36" rx="3" />
+                <rect x="408" y="160" width="38" height="36" rx="3" />
+              </g>
+              <!-- 窗框十字 -->
+              <g stroke="#FFF9EF" stroke-width="1.5">
+                <line x1="133" y1="160" x2="133" y2="196" />
+                <line x1="185" y1="160" x2="185" y2="196" />
+                <line x1="251" y1="160" x2="251" y2="196" />
+                <line x1="309" y1="160" x2="309" y2="196" />
+                <line x1="375" y1="160" x2="375" y2="196" />
+                <line x1="427" y1="160" x2="427" y2="196" />
+              </g>
+
+              <!-- 教室窗戶（一樓） -->
+              <g fill="#AEDBF5" stroke="#8C735B" stroke-width="2">
+                <rect x="114" y="222" width="38" height="38" rx="3" />
+                <rect x="166" y="222" width="38" height="38" rx="3" />
+                <rect x="356" y="222" width="38" height="38" rx="3" />
+                <rect x="408" y="222" width="38" height="38" rx="3" />
+              </g>
+
+              <!-- 玄關大門 -->
+              <rect x="234" y="220" width="92" height="95" fill="#F0DFC8" stroke="#8C735B" stroke-width="2.5" rx="4" />
+              <rect x="242" y="210" width="76" height="14" fill="#D96B52" rx="3" />
+              <rect x="252" y="242" width="56" height="73" fill="#8C5E3C" rx="2" />
+              <line x1="280" y1="242" x2="280" y2="315" stroke="#5A3B24" stroke-width="2" />
+              <rect x="245" y="232" width="70" height="14" fill="#FFFDF8" stroke="#8C735B" stroke-width="1.5" rx="2" />
+              <text x="280" y="242" text-anchor="middle" font-size="8.5" font-weight="700" fill="#5A4A42">日語小学校</text>
+            </g>
+
+            <!-- 校園櫻花樹（左與右） -->
+            <g id="sakura-trees">
+              <!-- 左樹 -->
+              <path d="M58,325 Q64,270 55,235" stroke="#8C5E3C" stroke-width="12" fill="none" stroke-linecap="round" />
+              <path d="M58,268 Q35,248 28,236" stroke="#8C5E3C" stroke-width="6" fill="none" stroke-linecap="round" />
+              <circle cx="52" cy="215" r="36" fill="#FFB7CE" />
+              <circle cx="28" cy="232" r="25" fill="#FFC9DA" />
+              <circle cx="78" cy="232" r="27" fill="#FFA6C4" />
+              <circle cx="55" cy="192" r="24" fill="#FFD8E4" />
+
+              <!-- 右樹 -->
+              <path d="M502,325 Q496,272 505,235" stroke="#8C5E3C" stroke-width="12" fill="none" stroke-linecap="round" />
+              <path d="M501,268 Q522,250 532,238" stroke="#8C5E3C" stroke-width="6" fill="none" stroke-linecap="round" />
+              <circle cx="506" cy="215" r="35" fill="#FFB7CE" />
+              <circle cx="480" cy="234" r="25" fill="#FFA6C4" />
+              <circle cx="530" cy="232" r="24" fill="#FFC9DA" />
+              <circle cx="505" cy="193" r="23" fill="#FFD8E4" />
+            </g>
+
+            <!-- 地面陰影 -->
+            <ellipse cx="205" cy="406" rx="48" ry="11" fill="#C9B79C" opacity="0.55" />
+            <ellipse cx="355" cy="406" rx="44" ry="10" fill="#C9B79C" opacity="0.55" />
+
+            <!-- 主角：小學生小明 -->
+            <g id="char-student" class="character-group" transform="translate(205, 315)">
+              <!-- 雙腳與鞋子 -->
+              <rect x="-18" y="64" width="12" height="20" rx="4" fill="#FFE0C2" />
+              <rect x="6" y="64" width="12" height="20" rx="4" fill="#FFE0C2" />
+              <rect x="-21" y="79" width="18" height="10" rx="5" fill="#FFFFFF" stroke="#4A5568" stroke-width="2" />
+              <rect x="4" y="79" width="18" height="10" rx="5" fill="#FFFFFF" stroke="#4A5568" stroke-width="2" />
+
+              <!-- 藍色短褲 -->
+              <rect x="-23" y="42" width="46" height="26" rx="6" fill="#3B5998" stroke="#2B3F6B" stroke-width="2" />
+
+              <!-- 紅色日本小學生書包肩帶 / 背影邊緣 -->
+              <rect x="-32" y="2" width="64" height="44" rx="10" fill="#E05353" stroke="#A93434" stroke-width="2" />
+
+              <!-- 制服襯衫與領結 -->
+              <rect x="-26" y="4" width="52" height="42" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2" />
+              <path d="M-12,4 L0,16 L12,4 Z" fill="#E2E8F0" />
+              <polygon points="-8,12 0,18 8,12 6,22 -6,22" fill="#E05353" />
+
+              <!-- 手臂 -->
+              <g class="student-left-arm">
+                <path d="M-26,12 Q-42,26 -35,44" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" fill="none" />
+                <path d="M-26,12 Q-42,26 -35,44" stroke="#CBD5E1" stroke-width="12" stroke-linecap="round" fill="none" opacity="0.35" />
+                <circle cx="-35" cy="46" r="6" fill="#FFE0C2" stroke="#D9A782" stroke-width="1.5" />
+              </g>
+              <g class="student-right-arm">
+                <path d="M26,12 Q42,26 37,42" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" fill="none" />
+                <circle cx="37" cy="44" r="6" fill="#FFE0C2" stroke="#D9A782" stroke-width="1.5" />
+              </g>
+
+              <!-- 頭部 -->
+              <circle cx="0" cy="-26" r="30" fill="#FFE0C2" stroke="#D9A782" stroke-width="2" />
+              <!-- 頭髮 -->
+              <path d="M-28,-32 Q-26,-56 0,-56 Q26,-56 28,-32 Q18,-42 0,-40 Q-16,-42 -28,-32 Z" fill="#3B2F2F" />
+
+              <!-- 小學生黃色安全帽（通学帽） -->
+              <path d="M-28,-36 Q-26,-62 0,-62 Q26,-62 28,-36 Z" fill="#FFD147" stroke="#D69E2E" stroke-width="2" />
+              <path d="M-32,-36 Q0,-30 32,-36 Q18,-42 -18,-42 Z" fill="#F6B93B" stroke="#D69E2E" stroke-width="1.5" />
+
+              <!-- 臉部表情（預設開心） -->
+              <g class="face-normal">
+                <circle cx="-11" cy="-24" r="3.2" fill="#2D2320" />
+                <circle cx="11" cy="-24" r="3.2" fill="#2D2320" />
+                <circle cx="-10" cy="-25" r="1" fill="#FFFFFF" />
+                <circle cx="12" cy="-25" r="1" fill="#FFFFFF" />
+                <ellipse cx="-18" cy="-17" rx="4.5" ry="2.5" fill="#FF9AA2" opacity="0.7" />
+                <ellipse cx="18" cy="-17" rx="4.5" ry="2.5" fill="#FF9AA2" opacity="0.7" />
+                <path d="M-5,-14 Q0,-9 5,-14" stroke="#5A3B24" stroke-width="2.2" fill="none" stroke-linecap="round" />
+              </g>
+              <!-- 答對驚喜表情 -->
+              <g class="face-happy">
+                <path d="M-15,-24 Q-11,-29 -7,-24" stroke="#2D2320" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <path d="M7,-24 Q11,-29 15,-24" stroke="#2D2320" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                <ellipse cx="-18" cy="-17" rx="5" ry="2.8" fill="#FF85A1" opacity="0.85" />
+                <ellipse cx="18" cy="-17" rx="5" ry="2.8" fill="#FF85A1" opacity="0.85" />
+                <path d="M-6,-15 Q0,-6 6,-15 Z" fill="#FF7B7B" stroke="#5A3B24" stroke-width="1.5" />
+              </g>
+              <!-- 答錯慌張表情 -->
+              <g class="face-hurt">
+                <path d="M-15,-26 L-8,-22 M-15,-22 L-8,-26" stroke="#2D2320" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M8,-26 L15,-22 M8,-22 L15,-26" stroke="#2D2320" stroke-width="2.2" stroke-linecap="round" />
+                <path d="M-6,-11 Q0,-16 6,-11" stroke="#5A3B24" stroke-width="2.2" fill="none" stroke-linecap="round" />
+                <path d="M22,-32 Q26,-26 22,-22 Q18,-26 22,-32 Z" fill="#74C0FC" />
+              </g>
+            </g>
+
+            <!-- 同學：柴犬同學 -->
+            <g id="char-shiba" class="character-group" transform="translate(355, 326)">
+              <!-- 捲捲尾巴 -->
+              <path class="shiba-tail" d="M25,45 Q48,36 44,18 Q40,8 28,15 Q24,22 32,26" fill="none" stroke="#E59A4B" stroke-width="11" stroke-linecap="round" />
+
+              <!-- 身體 -->
+              <ellipse cx="0" cy="40" rx="27" ry="30" fill="#E59A4B" stroke="#B7702A" stroke-width="2" />
+              <!-- 奶油色肚肚 -->
+              <ellipse cx="0" cy="44" rx="17" ry="22" fill="#FFF3DC" />
+
+              <!-- 前腳 -->
+              <rect x="-17" y="54" width="11" height="22" rx="5.5" fill="#FFF3DC" stroke="#B7702A" stroke-width="1.8" />
+              <rect x="6" y="54" width="11" height="22" rx="5.5" fill="#FFF3DC" stroke="#B7702A" stroke-width="1.8" />
+
+              <!-- 校服小領巾 -->
+              <path d="M-21,16 Q0,27 21,16 L13,29 L0,23 L-13,29 Z" fill="#4A90E2" stroke="#2E6BB5" stroke-width="1.5" />
+
+              <!-- 柴犬耳朵 -->
+              <polygon points="-25,-26 -30,-52 -8,-36" fill="#E59A4B" stroke="#B7702A" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="-23,-29 -26,-45 -12,-35" fill="#FFD5C2" />
+              <polygon points="25,-26 30,-52 8,-36" fill="#E59A4B" stroke="#B7702A" stroke-width="2" stroke-linejoin="round" />
+              <polygon points="23,-29 26,-45 12,-35" fill="#FFD5C2" />
+
+              <!-- 柴犬頭部 -->
+              <ellipse cx="0" cy="-14" rx="31" ry="27" fill="#E59A4B" stroke="#B7702A" stroke-width="2" />
+              <!-- 柴犬奶油色臉頰 -->
+              <path d="M-29,-10 Q-18,-18 0,-10 Q18,-18 29,-10 Q30,13 0,13 Q-30,13 -29,-10 Z" fill="#FFF3DC" />
+              <!-- 豆豆眉 -->
+              <ellipse cx="-11" cy="-24" rx="4.2" ry="2.5" fill="#FFF3DC" />
+              <ellipse cx="11" cy="-24" rx="4.2" ry="2.5" fill="#FFF3DC" />
+
+              <!-- 鼻子 -->
+              <ellipse cx="0" cy="-8" rx="4.5" ry="3.2" fill="#2D2320" />
+
+              <!-- 柴犬預設表情 -->
+              <g class="face-normal">
+                <circle cx="-12" cy="-15" r="3" fill="#2D2320" />
+                <circle cx="12" cy="-15" r="3" fill="#2D2320" />
+                <circle cx="-11" cy="-16" r="1" fill="#FFFFFF" />
+                <circle cx="13" cy="-16" r="1" fill="#FFFFFF" />
+                <ellipse cx="-20" cy="-7" rx="4.5" ry="2.5" fill="#FF9AA2" opacity="0.65" />
+                <ellipse cx="20" cy="-7" rx="4.5" ry="2.5" fill="#FF9AA2" opacity="0.65" />
+                <path d="M-6,-2 Q-3,3 0,-2 Q3,3 6,-2" stroke="#5A3B24" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+              <!-- 柴犬開心表情 -->
+              <g class="face-happy">
+                <path d="M-16,-15 Q-12,-20 -8,-15" stroke="#2D2320" stroke-width="2.4" fill="none" stroke-linecap="round" />
+                <path d="M8,-15 Q12,-20 16,-15" stroke="#2D2320" stroke-width="2.4" fill="none" stroke-linecap="round" />
+                <ellipse cx="-20" cy="-7" rx="5" ry="2.8" fill="#FF85A1" opacity="0.85" />
+                <ellipse cx="20" cy="-7" rx="5" ry="2.8" fill="#FF85A1" opacity="0.85" />
+                <path d="M-6,-2 Q0,7 6,-2 Z" fill="#FF7B7B" stroke="#5A3B24" stroke-width="1.5" />
+              </g>
+              <!-- 柴犬擔心表情 -->
+              <g class="face-hurt">
+                <circle cx="-12" cy="-15" r="3.2" fill="#2D2320" />
+                <circle cx="12" cy="-15" r="3.2" fill="#2D2320" />
+                <path d="M-16,-20 L-8,-18" stroke="#5A3B24" stroke-width="2" stroke-linecap="round" />
+                <path d="M16,-20 L8,-18" stroke="#5A3B24" stroke-width="2" stroke-linecap="round" />
+                <path d="M-5,2 Q0,-3 5,2" stroke="#5A3B24" stroke-width="2" fill="none" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- 角色名牌 -->
+            <g font-size="11" font-weight="700" text-anchor="middle">
+              <rect x="172" y="408" width="66" height="22" rx="11" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.5" />
+              <text x="205" y="423" fill="#5A4A42">小明</text>
+              <rect x="314" y="408" width="82" height="22" rx="11" fill="#FFFFFF" stroke="#D8C3A5" stroke-width="1.5" />
+              <text x="355" y="423" fill="#5A4A42">柴犬同學</text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- 右側：校園對話挑戰問答卡片 -->
+      <section class="quiz-panel" aria-label="校園對話挑戰問答區">
+        <div class="quiz-card">
+          <div class="quiz-header">
+            <div class="quiz-header-left">
+              <span class="quiz-pill">💬 校園對話挑戰</span>
+              <span class="combo-badge hidden" id="combo-badge" aria-live="polite">🔥 連勝 x2</span>
+            </div>
+            <span class="category-tag" id="category-tag">問候語</span>
+          </div>
+
+          <div class="question-box">
+            <p class="question-instruction">請選出下方中文對應的日文單字：</p>
+            <h2 class="question-prompt" id="question-prompt">早上好</h2>
+          </div>
+
+          <!-- 提示區塊 -->
+          <div class="hint-box hidden" id="hint-box" aria-live="polite">
+            <span class="hint-label">💡 使用情境提示</span>
+            <p class="hint-text" id="hint-text"></p>
+          </div>
+
+          <!-- 4 個日文選項 -->
+          <div class="options-grid" id="options-grid" role="radiogroup" aria-label="日文選項">
+            <!-- 由 game.js 動態生成 -->
+          </div>
+
+          <!-- 答題結果回饋區 -->
+          <div class="feedback-banner hidden" id="feedback-banner" aria-live="polite">
+            <div class="feedback-top-row">
+              <div class="feedback-title" id="feedback-title"></div>
+              <button type="button" id="feedback-speak-btn" class="speak-btn" title="朗讀日語發音">
+                <span aria-hidden="true">🔊</span> 聽發音
+              </button>
+            </div>
+            <p class="feedback-detail" id="feedback-detail"></p>
+          </div>
+
+          <!-- 操作按鈕列 -->
+          <div class="quiz-actions">
+            <button type="button" id="hint-btn" class="btn btn-secondary">
+              <span aria-hidden="true">💡</span> 提示
+            </button>
+            <button type="button" id="confirm-btn" class="btn btn-primary" disabled>
+              確認答案
+            </button>
+            <button type="button" id="next-btn" class="btn btn-next hidden">
+              下一題 →
+            </button>
+          </div>
+
+          <p class="keyboard-hint" aria-label="鍵盤快捷鍵提示">
+            ⌨️ 快捷鍵：按 <kbd>1</kbd>–<kbd>4</kbd> 選題 ｜ 按 <kbd>Enter</kbd> 確認答案 / 下一題
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部資訊列 -->
+    <footer class="bottom-bar" role="contentinfo">
+      <div class="player-level-badge">
+        <span class="avatar-mini" aria-hidden="true">🎒</span>
+        <span id="player-level-text">小明 Lv.1</span>
+      </div>
+
+      <div class="system-message" id="system-message" aria-live="polite">
+        點選一個選項後按下「確認答案」，答對獲得積分與單字卡！
+      </div>
+
+      <button type="button" id="sound-toggle-btn" class="sound-toggle" aria-pressed="true" title="切換答題音效">
+        🔊 音效開
+      </button>
+    </footer>
+  </div>
+
+  <!-- 單字本彈出視窗 -->
+  <div class="modal-backdrop hidden" id="vocab-modal" role="dialog" aria-modal="true" aria-labelledby="vocab-modal-title">
+    <div class="modal-card vocab-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="vocab-modal-title">📖 校園單字本</h2>
+          <p class="modal-subtitle" id="vocab-progress-text">已解鎖 0 / 20 個 N5 單字</p>
+        </div>
+        <button type="button" id="close-vocab-btn" class="icon-close-btn" aria-label="關閉單字本">✕</button>
+      </div>
+
+      <div class="vocab-filters" role="tablist" aria-label="單字篩選">
+        <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">全部</button>
+        <button type="button" class="filter-tab" data-filter="unlocked" role="tab" aria-selected="false">已解鎖</button>
+        <button type="button" class="filter-tab" data-filter="locked" role="tab" aria-selected="false">未解鎖</button>
+      </div>
+
+      <div class="vocab-list" id="vocab-list">
+        <!-- 由 game.js 動態生成 -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="reset-progress-btn" class="btn btn-danger-outline">重置進度</button>
+        <button type="button" id="close-vocab-footer-btn" class="btn btn-primary">繼續挑戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 體力歸零保健室彈出視窗 -->
+  <div class="modal-backdrop hidden" id="rest-modal" role="dialog" aria-modal="true" aria-labelledby="rest-modal-title">
+    <div class="modal-card rest-modal-card">
+      <div class="rest-icon" aria-hidden="true">🏥</div>
+      <h2 id="rest-modal-title">體力用完了！先在保健室休息一下</h2>
+      <p class="rest-desc">別灰心！柴犬同學陪你一起喝杯水休息，準備好就可以恢復 HP 繼續挑戰！</p>
+      <div class="rest-actions">
+        <button type="button" id="recover-hp-btn" class="btn btn-primary">恢復 HP 100/100（保留單字本）</button>
+        <button type="button" id="full-restart-btn" class="btn btn-secondary">全部重新開始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲說明彈出視窗 -->
+  <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card help-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="help-modal-title">❓ 日語學園冒險｜遊戲說明</h2>
+          <p class="modal-subtitle">輕鬆學習 20 個常用 N5 日語單字與問候語</p>
+        </div>
+        <button type="button" id="close-help-btn" class="icon-close-btn" aria-label="關閉遊戲說明">✕</button>
+      </div>
+      <div class="help-body">
+        <div class="help-section">
+          <h3>🎯 基本玩法</h3>
+          <p>每回合會出現一個中文題目與 4 個日文選項（含平假名與羅馬拼音），選出正確答案後點擊「確認答案」。不確定時可點擊「💡 提示」查看使用情境。</p>
+        </div>
+        <div class="help-section">
+          <h3>❤️ HP 與積分／升級規則</h3>
+          <ul>
+            <li><strong>答對</strong>：獲得 <strong>+50 分</strong>並解鎖該單字卡；連續答對 2 題以上觸發「連勝」鼓勵。</li>
+            <li><strong>升級</strong>：每累積 <strong>150 分</strong>可提升 1 級（小明 Lv.1 → Lv.2…）。</li>
+            <li><strong>答錯</strong>：扣除 <strong>10 HP</strong>並顯示正確答案解析；HP 歸零時可在保健室恢復體力（單字本進度會完整保留）。</li>
+          </ul>
+        </div>
+        <div class="help-section">
+          <h3>🔊 發音與快捷鍵</h3>
+          <ul>
+            <li>答題解析區與「單字本」內已解鎖卡片皆附有「🔊 聽發音」按鈕，可朗讀標準日語發音。</li>
+            <li><strong>鍵盤操作</strong>：按 <kbd>1</kbd>～<kbd>4</kbd> 快速選題、<kbd>Enter</kbd> 確認答案或切換下一題、<kbd>Esc</kbd> 關閉彈窗。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-footer help-footer">
+        <span class="help-save-note">💾 遊戲進度會自動儲存於本機瀏覽器</span>
+        <button type="button" id="close-help-footer-btn" class="btn btn-primary">開始挑戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全單字制霸祝賀彈出視窗 -->
+  <div class="modal-backdrop hidden" id="mastery-modal" role="dialog" aria-modal="true" aria-labelledby="mastery-modal-title">
+    <div class="modal-card mastery-modal-card">
+      <div class="mastery-icon" aria-hidden="true">🎓🌸</div>
+      <h2 id="mastery-modal-title">全單字制霸！</h2>
+      <p class="mastery-desc">太棒了！你已成功解鎖全部 20 個 N5 日語基礎單字與問候語！</p>
+      <div class="mastery-stats">
+        <div class="mastery-stat-box">
+          <span class="mastery-stat-label">最終得分</span>
+          <strong class="mastery-stat-value" id="mastery-score-text">0</strong>
+        </div>
+        <div class="mastery-stat-box">
+          <span class="mastery-stat-label">總作答正確率</span>
+          <strong class="mastery-stat-value" id="mastery-accuracy-text">100%</strong>
+        </div>
+      </div>
+      <div class="rest-actions">
+        <button type="button" id="continue-review-btn" class="btn btn-primary">繼續複習衝高分</button>
+        <button type="button" id="mastery-restart-btn" class="btn btn-secondary">重置進度重玩</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
